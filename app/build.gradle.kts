@@ -42,5 +42,5 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     implementation("androidx.fragment:fragment-ktx:1.8.6")
     implementation("com.google.android.gms:play-services-location:21.3.0")
-    implementation("com.google.android.gms:play-services-maps:19.2.0")
+    implementation("org.maplibre.gl:android-sdk:11.8.0")
 }

@@ -25,16 +25,38 @@ import androidx.fragment.app.FragmentActivity
 // Clases relacionadas con los servicios de ubicación.
 import com.google.android.gms.location.*
 
-// Clases necesarias para trabajar con Google Maps.
-import com.google.android.gms.maps.*
 
-// Clases para representar coordenadas, marcadores y otros elementos.
-import com.google.android.gms.maps.model.*
+
 
 // Permite cancelar una solicitud de ubicación.
 import com.google.android.gms.tasks.CancellationTokenSource
 
+// Clase principal de MapLibre.
+import org.maplibre.android.MapLibre
 
+// Componente gráfico que muestra el mapa.
+import org.maplibre.android.maps.MapView
+
+// Objeto que permite controlar el mapa.
+import org.maplibre.android.maps.MapLibreMap
+
+// Permite configurar el estilo cartográfico.
+import org.maplibre.android.maps.Style
+
+// Permite recibir el evento de mapa preparado.
+import org.maplibre.android.maps.OnMapReadyCallback
+
+// Representa coordenadas geográficas.
+import org.maplibre.android.geometry.LatLng
+
+// Permite modificar la cámara del mapa.
+import org.maplibre.android.camera.CameraUpdateFactory
+
+// Permite configurar marcadores.
+import org.maplibre.android.annotations.MarkerOptions
+
+// Representa un marcador existente.
+import org.maplibre.android.annotations.Marker
 /**
  * Pantalla encargada de mostrar un mapa y obtener
  * la ubicación puntual del dispositivo.
@@ -68,11 +90,14 @@ class MapaActivity : FragmentActivity(), OnMapReadyCallback {
     private lateinit var cliente: FusedLocationProviderClient
 
 
-    // Referencia al objeto que permite controlar Google Maps.
-    //
-    // Inicialmente es null porque el mapa necesita un tiempo
-    // para inicializarse y estar disponible.
-    private var googleMap: GoogleMap? = null
+
+    private lateinit var mapView: MapView
+
+    private var mapa: MapLibreMap? = null
+
+    private var estiloCargado = false
+
+    private var marcador: Marker? = null
 
 
     // Almacena las últimas coordenadas obtenidas del dispositivo.
@@ -170,9 +195,16 @@ class MapaActivity : FragmentActivity(), OnMapReadyCallback {
         super.onCreate(savedInstanceState)
 
 
+        MapLibre.getInstance(this)
+
+
+
         // Asociamos esta actividad con su archivo de diseño XML.
         // El archivo se encuentra en res/layout/activity_mapa.xml.
         setContentView(R.layout.activity_mapa)
+
+
+
 
 
         // Buscamos el TextView mediante su identificador.
@@ -198,6 +230,39 @@ class MapaActivity : FragmentActivity(), OnMapReadyCallback {
          */
         cliente = LocationServices.getFusedLocationProviderClient(this)
 
+        mapView = findViewById(R.id.mapView)
+
+        mapView.onCreate(savedInstanceState)
+
+        mapView.getMapAsync(this)
+
+    }
+
+    override fun onMapReady(mapaRecibido: MapLibreMap) {
+        mapa = mapaRecibido
+
+        estiloCargado = false
+
+        val urlEstilo = "https://tiles.openfreemap.org/styles/liberty"
+
+        mapaRecibido.setStyle(
+
+            Style.Builder().fromUri(urlEstilo)
+
+        ) {
+            estiloCargado = true
+            val posicionInicial = LatLng (
+                39.8379,
+                -5.6742
+            )
+
+            mapaRecibido.moveCamera(
+                CameraUpdateFactory.newLatLngZoom(
+                    posicionInicial,
+                    13.0
+                )
+            )
+        }
     }
 
 }

@@ -1,6 +1,7 @@
 package com.example.brujuladigital
 
 import android.app.Activity
+import android.content.Intent
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -10,6 +11,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import kotlin.math.roundToInt
 import android.util.Log
+import android.widget.Button
 
 /** Ejemplo didáctico de brújula: teléfono horizontal, pantalla hacia arriba. */
 class MainActivity : Activity(), SensorEventListener {
@@ -28,6 +30,8 @@ class MainActivity : Activity(), SensorEventListener {
     private lateinit var txtSensor: TextView
     private lateinit var imgBrujula: ImageView
 
+    private lateinit var btnMapa: Button
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -36,6 +40,17 @@ class MainActivity : Activity(), SensorEventListener {
         txtDireccion = findViewById(R.id.txtDireccion)
         txtSensor = findViewById(R.id.txtSensor)
         imgBrujula = findViewById(R.id.imgBrujula)
+        btnMapa = findViewById(R.id.btnMapa)
+
+        btnMapa.setOnClickListener {
+            val intent = Intent(
+                this,
+                MapaActivity::class.java
+                )
+
+            startActivity(intent)
+
+        }
 
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         acelerometro = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
